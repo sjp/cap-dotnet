@@ -39,7 +39,8 @@ NuGet's private pack targets, and `pack.sh` fails if the packed dependency is no
 
 `Cap.IO.Abstractions` is the one package with a third-party runtime dependency. It implements
 the System.IO.Abstractions interfaces, whose maintainers add members in minor releases. Each
-dependency is a minimum (for example `[22.3.0,)`), so the package installs beside newer
+dependency is a minimum (`[22.3.0,)`, or the bare `22.3.0` that NuGet reads the same way and
+Dependabot writes), so the package installs beside newer
 versions. A newer version with a member the adapter lacks makes `DirFileSystem` fail to load
 with `TypeLoadException`, and needs a release of this package that implements the member;
 the `io-abstractions-latest` CI job builds against the newest versions to find one first. The build refuses a reference to either dependency from any other shipped project,

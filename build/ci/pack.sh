@@ -130,9 +130,11 @@ for id in "${packages[@]}"; do
     grep -qF "<dependency id=\"Cap.Fs.Ext\" version=\"$version\" include=\"All\" />" <<<"$spec" \
       || fail "$id does not depend on Cap.Fs.Ext $version with every asset"
     # A minimum and no maximum, the one Directory.Packages.props gives; Cap.IO.Abstractions.csproj
-    # says why.
+    # says why. NuGet reads a bare version as that minimum too, and Dependabot rewrites `[x,)`
+    # to the bare `x` when it bumps one, so either spelling is accepted; a range with a
+    # maximum, or an exact `[x]`, is not.
     for dependency in TestableIO.System.IO.Abstractions Testably.Abstractions.FileSystem.Interface; do
-      minimum="$(sed -nE "s/.*<PackageVersion Include=\"$dependency\" Version=\"\[([^,]+),\)\".*/\1/p" "$repo/Directory.Packages.props")"
+      minimum="$(sed -nE "s/.*<PackageVersion Include=\"$dependency\" Version=\"(\[([^],]+),\)|([^][(),]+))\".*/\2\3/p" "$repo/Directory.Packages.props")"
       if [[ -z "$minimum" ]]; then
         fail "Directory.Packages.props does not give $dependency as a minimum with no maximum"
       else
