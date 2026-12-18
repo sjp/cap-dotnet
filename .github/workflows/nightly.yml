@@ -16,11 +16,8 @@ name: Nightly stress and fuzzing
 # ---------------------------------------------------------------------------------------
 
 on:
-  # Every night at the same time. Sunday's run is its own entry so that the fuzz job can tell
-  # it apart and keep a copy of its corpus outside the cache (see below).
-  schedule:
-    - cron: "23 3 * * 1-6"
-    - cron: "23 3 * * 0"
+  # Started by hand only. It used to run every night on a schedule; that was turned off to
+  # save Actions minutes while the repository is quiet.
   workflow_dispatch:
     inputs:
       iterations:
@@ -101,7 +98,7 @@ jobs:
   # Each target starts from the escape corpus plus whatever inputs earlier runs kept because
   # they reached something new, carried between runs in the Actions cache. The cache drops an
   # entry unused for a week, and the oldest entries once the repository's share is full, so
-  # Sunday's scheduled run also uploads each corpus as an artifact kept for 90 days. A run
+  # a run on main also uploads each corpus as an artifact kept for 90 days. A run
   # whose cache restores nothing downloads the newest of those from a run on main instead,
   # which is what `actions: read` is for. Having neither costs only the time to find those
   # inputs again.
@@ -141,7 +138,7 @@ jobs:
           key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
           restore-keys: fuzz-corpus-${{ matrix.target }}-
 
-      - name: Download the last weekly copy of the inputs instead
+      - name: Download the last saved copy of the inputs instead
         if: steps.cache.outputs.cache-matched-key == ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -152,7 +149,7 @@ jobs:
             [.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")]
             | sort_by(.created_at) | last | .workflow_run.id // empty')
           if [ -z "$run" ]; then
-            echo "::warning::No cached or weekly copy of the $NAME inputs; starting from the escape corpus alone."
+            echo "::warning::No cached or saved copy of the $NAME inputs; starting from the escape corpus alone."
             exit 0
           fi
           gh run download "$run" --name "$NAME" --dir "artifacts/fuzz/corpus/${{ matrix.target }}"
@@ -175,8 +172,8 @@ jobs:
           path: artifacts/fuzz/corpus/${{ matrix.target }}
           key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
 
-      - name: Keep a weekly copy of the inputs outside the cache
-        if: always() && github.event.schedule == '23 3 * * 0'
+      - name: Keep a copy of the inputs outside the cache
+        if: always() && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: fuzz-corpus-${{ matrix.target }}
@@ -339,9 +336,8 @@ jobs:
   # not mean the failure, or an input the fuzzer saved, has been looked at. The release
   # checklist asks for no open `nightly` issue.
   #
-  # Only runs on main report: the scheduled run, and one started by hand on main, which is
-  # how to try this job out. A run started by hand on a branch is watched by whoever started
-  # it.
+  # Only runs on main report. A run started by hand on a branch is watched by whoever
+  # started it.
   # -------------------------------------------------------------------------------------
   report:
     name: report failure
