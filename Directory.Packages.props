@@ -18,8 +18,8 @@
     referenced by the shipped assembly, so it can stay current.
   -->
   <ItemGroup Label="Analyzer authoring and testing (Cap.Analyzers)">
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
   </ItemGroup>
 
   <!--
@@ -56,7 +56,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Samples">
-    <PackageVersion Include="Wasmtime" Version="50.0.1" />
+    <PackageVersion Include="Wasmtime" Version="51.0.2" />
   </ItemGroup>
 
   <ItemGroup Label="Benchmarking">
